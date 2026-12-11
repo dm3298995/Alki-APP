@@ -95,7 +95,9 @@ Alki.vistas = Alki.vistas || {};
         '<a class="llavero" href="#/inquilino/casa" style="text-decoration:none">' +
           '<span class="llavero__codigo' + (h.codigo.length > 2 ? ' llavero__codigo--largo' : '') + '">' + h.codigo + '</span>' +
           '<span class="llavero__texto"><strong>' + esc(v.codigo + '-' + h.codigo) + '</strong><span>' + esc(v.direccion) + (v.barrio ? ' · ' + esc(v.barrio) : '') + '</span>' +
-          '<span class="llavero__contrato">Contrato hasta el ' + U.fecha(c.fin, true) + (dias <= 90 ? ' · quedan ' + dias + ' días' : '') +
+          '<span class="llavero__contrato">' + (dias < 0
+            ? 'Contrato vencido el ' + U.fecha(c.fin, true) + ' · pendiente de renovar'
+            : 'Contrato hasta el ' + U.fecha(c.fin, true) + (dias === 0 ? ' · termina hoy' : dias === 1 ? ' · queda 1 día' : dias <= 90 ? ' · quedan ' + dias + ' días' : '')) +
           '<span class="barra"><i style="width:' + transcurrido + '%"></i></span></span></span>' +
         '</a>' +
         '<nav class="atajos" aria-label="Accesos">' +

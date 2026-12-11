@@ -11,8 +11,9 @@ window.Alki = window.Alki || {};
 
 Alki.store = (function () {
   // La versión con datos reales guarda en otra "caja" para no mezclarse con la demo
-  const CLAVE_DATOS = Alki.datosReales ? 'alki-app-real-v3' : 'alki-app-datos-v3';
-  const CLAVE_SESION = Alki.datosReales ? 'alki-app-real-sesion' : 'alki-app-sesion-v1';
+  // La demostración guarda aparte, para no mezclarse nunca con la copia de los datos reales
+  const CLAVE_DATOS = Alki.demo ? 'alki-demo-datos-v3' : Alki.datosReales ? 'alki-app-real-v3' : 'alki-app-datos-v3';
+  const CLAVE_SESION = Alki.demo ? 'alki-demo-sesion-v1' : Alki.datosReales ? 'alki-app-real-sesion' : 'alki-app-sesion-v1';
   let db = null;
   let sesionEnMemoria = null; // por si el navegador bloquea localStorage
 

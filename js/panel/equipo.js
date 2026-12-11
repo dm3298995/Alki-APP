@@ -84,7 +84,7 @@ Alki.panel = Alki.panel || {};
   }
 
   /* ---------- Sesión del panel (separada de la app de inquilinos) ---------- */
-  const CLAVE_SESION = 'alki-panel-sesion';
+  const CLAVE_SESION = Alki.demo ? 'alki-demo-panel-sesion' : 'alki-panel-sesion';
   let enMemoria = null;
   const N = () => (Alki.nube && Alki.nube.activa ? Alki.nube : null);
   function sesion() {

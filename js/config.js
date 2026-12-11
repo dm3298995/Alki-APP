@@ -4,6 +4,11 @@
    (Edit), cambia el valor entre comillas y pulsa «Commit changes».
    ========================================================================== */
 window.Alki = window.Alki || {};
+
+// Modo demostración: con «?demo» en la dirección (p. ej. .../Alki-APP/?demo) la app
+// funciona con datos ficticios en el navegador, sin Firebase y sin tocar los datos reales.
+Alki.demo = /[?&]demo\b/.test(location.search);
+
 Alki.config = {
   // Muestra la franja «Versión de prueba» y el botón «Tu opinión»
   modoPrueba: true,
@@ -23,5 +28,5 @@ Alki.config = {
   // Firebase: datos compartidos del panel del equipo. Mientras esté vacío, cada
   // móvil guarda su propia copia (modo demostración). Se rellena con los datos
   // de «Configuración del proyecto → Tus apps → Web» en console.firebase.google.com
-  firebase: { apiKey: 'AIzaSyBeQALOHfmJbMBdSDZITuH430AF5AV2MOI', authDomain: 'alki-app-1bd26.firebaseapp.com', projectId: 'alki-app-1bd26', appId: '1:459664611165:web:295ec4486e12227bfd3ab4' }
+  firebase: Alki.demo ? {} : { apiKey: 'AIzaSyBeQALOHfmJbMBdSDZITuH430AF5AV2MOI', authDomain: 'alki-app-1bd26.firebaseapp.com', projectId: 'alki-app-1bd26', appId: '1:459664611165:web:295ec4486e12227bfd3ab4' }
 };
