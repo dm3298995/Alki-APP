@@ -4,8 +4,8 @@ En este repositorio hay tres cosas:
 
 | Qué | Para quién | Dónde está |
 |---|---|---|
-| **App de inquilinos y propietarios** (versión de prueba) | Inquilinos que la quieran probar | https://dm3298995.github.io/Alki-APP/ |
-| **Panel de demostración** (versión sencilla, sin servidor) | Para enseñarlo | https://dm3298995.github.io/Alki-APP/panel.html |
+| **App de inquilinos y propietarios** (versión de prueba) | Inquilinos que la quieran probar | https://app.alkirentals.com/ |
+| **Panel de demostración** (versión sencilla, sin servidor) | Para enseñarlo | https://app.alkirentals.com/panel.html |
 | **Plataforma del equipo** (la completa, con usuarios, permisos y datos compartidos) | Los 4 de ALKI | Carpeta `plataforma/` → se publica en Render (abajo) |
 
 Las dos primeras se publican solas con GitHub Pages cada vez que cambia el repositorio. Cada persona que las abre ve **su propia copia** de los datos, guardada en su móvil. Todo son **datos ficticios**.
@@ -20,7 +20,7 @@ Las dos primeras se publican solas con GitHub Pages cada vez que cambia el repos
 
 1. Entra en https://analytics.google.com con tu cuenta de Google.
 2. Pulsa **Administrar → Crear → Propiedad** y ponle de nombre «ALKI App».
-3. Elige **Web**, pon la dirección `https://dm3298995.github.io/Alki-APP/` y crea el flujo de datos.
+3. Elige **Web**, pon la dirección `https://app.alkirentals.com/` y crea el flujo de datos.
 4. Copia el **ID de medición**, que tiene esta forma: `G-ABC123XYZ`.
 5. Pégalo en `js/config.js`, donde pone `analitica: { proveedor: 'ga4', id: '' }`, entre las comillas de `id`. Haz **Commit changes**. También me lo puedes pasar a mí y lo pongo yo.
 

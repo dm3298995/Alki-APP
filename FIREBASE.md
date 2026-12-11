@@ -13,7 +13,7 @@ Es gratis para el uso de ALKI (plan Spark de Firebase). No hace falta tarjeta.
 
 1. Menú de la izquierda: **Compilación → Authentication → Comenzar**.
 2. Pestaña **Método de acceso** → **Correo electrónico/contraseña** → activa el primer interruptor → **Guardar**.
-3. Pestaña **Configuración → Dominios autorizados → Agregar dominio** → escribe `dm3298995.github.io` → **Agregar**.
+3. Pestaña **Configuración → Dominios autorizados → Agregar dominio** → escribe `app.alkirentals.com` (y `dm3298995.github.io`) → **Agregar**.
 4. (Opcional) Pestaña **Plantillas**: arriba, cambia el idioma de los correos a **Español**.
 
 ## 3. Crear la base de datos
@@ -38,7 +38,7 @@ Estos valores no son secretos: lo que protege los datos son las reglas del paso 
 
 ## 5. Primer acceso (lo hace el encargado, el primero)
 
-1. Abre <https://dm3298995.github.io/Alki-APP/panel.html>.
+1. Abre <https://app.alkirentals.com/panel.html>.
 2. Pulsa **Es mi primera vez**, escribe tu correo y una contraseña.
 3. Te llega un correo de confirmación: pulsa el enlace (mira en Spam) y vuelve al panel → **Ya lo he confirmado**.
 4. Como la base de datos está vacía, te pregunta si eres el encargado → **Soy el encargado: activar**. Se suben los datos que haya en ese navegador.
