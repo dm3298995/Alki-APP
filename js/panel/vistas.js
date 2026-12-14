@@ -118,7 +118,8 @@ Alki.panel = Alki.panel || {};
             '<div class="campo"><label for="email">Correo de trabajo</label><input id="email" type="email" autocomplete="username" value="' + esc(correo) + '"></div>' +
             '<div class="campo"><label for="clave">Contraseña</label><input id="clave" type="password" autocomplete="current-password"></div>' +
             '<p class="error-form" hidden></p><button class="boton boton--bloque" type="submit">Entrar</button></form>' +
-            '<div class="entrada__enlaces"><button class="enlace" type="button" id="primera">Es mi primera vez</button><button class="enlace" type="button" id="olvido">¿Has olvidado tu contraseña?</button></div>', function () {
+            '<div class="entrada__enlaces"><button class="enlace" type="button" id="primera">Es mi primera vez</button><button class="enlace" type="button" id="olvido">¿Has olvidado tu contraseña?</button></div>' +
+            (Alki.prueba ? '<p class="pista-prueba">Entorno de pruebas con datos ficticios. La primera vez pulsa <b>«Es mi primera vez»</b> y elige tu contraseña.</p>' : ''), function () {
             caja.querySelector('form').addEventListener('submit', function (e) {
               e.preventDefault();
               correo = caja.querySelector('#email').value.trim();
@@ -148,7 +149,7 @@ Alki.panel = Alki.panel || {};
               if (n.length < 8) return error('Mínimo 8 caracteres.');
               if (n !== r) return error('Las contraseñas no coinciden.');
               const b = this.querySelector('button[type=submit]'); ocupado(b, true);
-              N.crearCuenta(correo, n).then(pasoVerificar).catch((x) => { ocupado(b, false); error(N.traducir(x)); });
+              N.crearCuenta(correo, n).then(() => (Alki.prueba ? continuar() : pasoVerificar())).catch((x) => { ocupado(b, false); error(N.traducir(x)); });
             });
             caja.querySelector('#atras').addEventListener('click', pasoEntrar);
           });
@@ -161,7 +162,7 @@ Alki.panel = Alki.panel || {};
               const b = this; ocupado(b, true);
               N.recargarUsuario().then(function (u) {
                 ocupado(b, false);
-                if (u && u.emailVerified) continuar(); else error('Todavía no aparece confirmado. Abre el enlace del correo y vuelve a pulsar.');
+                if (u && N.verificado(u)) continuar(); else error('Todavía no aparece confirmado. Abre el enlace del correo y vuelve a pulsar.');
               }).catch((x) => { ocupado(b, false); error(N.traducir(x)); });
             });
             caja.querySelector('#reenviar').addEventListener('click', () => N.reenviarVerificacion().then(() => error('Correo enviado de nuevo.')).catch((x) => error(N.traducir(x))));
@@ -177,7 +178,7 @@ Alki.panel = Alki.panel || {};
           const u = N.usuario();
           if (!u) return pasoEntrar();
           correo = u.email;
-          if (!u.emailVerified) return pasoVerificar();
+          if (!N.verificado(u)) return pasoVerificar();
           pasoCargando('Hola');
           N.fichaEquipo(u.email).then(function (ficha) {
             if (ficha && !ficha.activo) return pasoError('Tu acceso está desactivado. Habla con el encargado.');
@@ -216,6 +217,7 @@ Alki.panel = Alki.panel || {};
         function conectarYEntrar() {
           pasoCargando('Entrando…');
           return N.conectar({ alCambiar: () => Alki.app.refrescar() }).then(function () {
+            E.asegurarPrueba();
             const ses = E.sesion();
             if (!ses) return pasoError('No se ha podido abrir tu sesión. Vuelve a intentarlo.');
             E.registrar('Ha entrado en el panel', '');

@@ -188,7 +188,8 @@ Alki.vistas.loginNube = function () {
           '<div class="campo"><label for="clave">Contraseña</label><input id="clave" type="password" autocomplete="current-password"></div>' +
           '<p class="error-form" hidden></p><button class="boton boton--bloque" type="submit">Entrar</button></form>' +
           '<div class="entrada__enlaces"><button class="enlace" type="button" id="primera">Es mi primera vez</button><button class="enlace" type="button" id="olvido">¿Has olvidado tu contraseña?</button></div>' +
-          '<p class="entrada__texto pequeno" style="margin-top:14px">Usa el correo que diste a ALKI al firmar tu contrato.</p>', function () {
+          '<p class="entrada__texto pequeno" style="margin-top:14px">Usa el correo que diste a ALKI al firmar tu contrato.</p>' +
+          (Alki.prueba ? '<p class="pista-prueba">Entorno de pruebas con datos ficticios. La primera vez pulsa <b>«Es mi primera vez»</b> y elige tu contraseña.</p>' : ''), function () {
           caja.querySelector('form').addEventListener('submit', function (e) {
             e.preventDefault();
             correo = caja.querySelector('#email').value.trim();
@@ -219,7 +220,7 @@ Alki.vistas.loginNube = function () {
             if (n.length < 8) return error('Mínimo 8 caracteres.');
             if (n !== r) return error('Las dos contraseñas no coinciden.');
             const b = this.querySelector('button[type=submit]'); ocupado(b, true);
-            N.crearCuenta(correo, n).then(pasoVerificar).catch((x) => { ocupado(b, false); error(N.traducir(x)); });
+            N.crearCuenta(correo, n).then(() => (Alki.prueba ? continuar() : pasoVerificar())).catch((x) => { ocupado(b, false); error(N.traducir(x)); });
           });
           caja.querySelector('#atras').addEventListener('click', pasoEntrar);
         });
@@ -232,7 +233,7 @@ Alki.vistas.loginNube = function () {
             const b = this; ocupado(b, true);
             N.recargarUsuario().then(function (u) {
               ocupado(b, false);
-              if (u && u.emailVerified) continuar(); else error('Todavía no aparece confirmado. Abre el enlace del correo y vuelve a pulsar.');
+              if (u && N.verificado(u)) continuar(); else error('Todavía no aparece confirmado. Abre el enlace del correo y vuelve a pulsar.');
             }).catch((x) => { ocupado(b, false); error(N.traducir(x)); });
           });
           caja.querySelector('#reenviar').addEventListener('click', () => N.reenviarVerificacion().then(() => error('Correo enviado de nuevo.')).catch((x) => error(N.traducir(x))));
@@ -246,7 +247,7 @@ Alki.vistas.loginNube = function () {
         const u = N.usuario();
         if (!u) return pasoEntrar();
         correo = u.email;
-        if (!u.emailVerified) return pasoVerificar();
+        if (!N.verificado(u)) return pasoVerificar();
         pasoCargando();
         N.perfilAcceso().then(function (acc) {
           if (!acc) return pasoError('El correo <strong>' + esc(correo) + '</strong> no aparece en ALKI. Si es tu correo de contrato, ' + ayuda + ' y lo revisamos.');

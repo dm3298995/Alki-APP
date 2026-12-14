@@ -102,6 +102,8 @@ Alki.nube = (function () {
   function crearCuenta(email, clave) {
     return iniciar().then(() => auth.createUserWithEmailAndPassword(email.trim(), clave)).then(function (r) {
       usuario = r.user;
+      // Entorno de pruebas: correos ficticios, no se manda correo de confirmación
+      if (Alki.prueba) return r.user;
       return r.user.sendEmailVerification().then(() => r.user);
     });
   }
@@ -111,9 +113,11 @@ Alki.nube = (function () {
     if (!usuario) return Promise.resolve(null);
     return usuario.reload().then(function () {
       usuario = auth.currentUser;
-      return usuario && usuario.emailVerified && usuario.getIdToken ? usuario.getIdToken(true).then(() => usuario) : usuario;
+      return usuario && verificado(usuario) && usuario.getIdToken ? usuario.getIdToken(true).then(() => usuario) : usuario;
     });
   }
+  // ¿Puede entrar esta cuenta? En pruebas no hace falta confirmar el correo
+  function verificado(u) { return !!u && (Alki.prueba || !!u.emailVerified); }
   function olvido(email) { return iniciar().then(() => auth.sendPasswordResetEmail(email.trim())); }
   function salir() {
     escuchas.forEach((f) => { try { f(); } catch (e) { /* nada */ } });
@@ -555,7 +559,7 @@ Alki.nube = (function () {
   }
 
   return {
-    activa, iniciar, entrar, crearCuenta, reenviarVerificacion, recargarUsuario, olvido, salir,
+    activa, iniciar, entrar, crearCuenta, reenviarVerificacion, recargarUsuario, verificado, olvido, salir,
     fichaEquipo, hayEncargado, crearEncargado, aceptarConfidencialidad, conectar, alGuardar, subirYa,
     usarPortal, perfilAcceso, conectarPortal, modo: () => modo,
     usuario: () => usuario, correo, listo: () => listo, estado: () => estado, error: () => ultimoError, traducir

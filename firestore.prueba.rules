@@ -1,0 +1,104 @@
+rules_version = '2';
+
+// ==========================================================================
+// Reglas de seguridad de Firestore · ENTORNO DE PRUEBAS (proyecto alki-app-pruebas)
+// Igual que las reglas reales (firestore.rules) con dos cambios:
+//   1. No exige correo confirmado: las cuentas de prueba usan correos ficticios
+//      que no pueden recibir el correo de verificación.
+//   2. Solo daniel@alki.casa puede quedarse como encargado de la base vacía.
+// Se pegan en console.firebase.google.com → proyecto Alki App Pruebas →
+// Firestore Database → Reglas → Publicar
+//
+// · Solo entra quien tiene cuenta (en pruebas sin confirmar el correo) y está en la lista
+//   «equipo» con el acceso activo.
+// · Solo el encargado puede dar de alta, cambiar o eliminar a gente del equipo.
+// · El primer correo que activa una base de datos vacía se queda como encargado
+//   (eso solo puede pasar una vez).
+// · Inquilinos y propietarios solo leen lo suyo y lo que cambian pasa por el buzón.
+// ==========================================================================
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function conectado() {
+      return request.auth != null && request.auth.token.email != null;
+    }
+    function correo() {
+      return request.auth.token.email.lower();
+    }
+    function rutaFicha() {
+      return /databases/$(database)/documents/equipo/$(correo());
+    }
+    function miembro() {
+      return conectado() && exists(rutaFicha()) && get(rutaFicha()).data.activo == true;
+    }
+    function encargado() {
+      return miembro() && get(rutaFicha()).data.superadmin == true;
+    }
+    // Inquilino o propietario con acceso a la app (lo da de alta el panel)
+    function residente() {
+      return conectado() && exists(/databases/$(database)/documents/acceso/$(correo()));
+    }
+
+    // Quién es el encargado: se fija la primera vez y ya no se puede cambiar
+    match /ajustes/encargado {
+      allow read: if conectado();
+      allow create: if conectado()
+        && correo() == 'daniel@alki.casa'
+        && request.resource.data.email == correo()
+        && existsAfter(rutaFicha());
+      allow update, delete: if false;
+    }
+
+    // Personas del equipo (el identificador es su correo en minúsculas)
+    match /equipo/{email} {
+      allow read: if miembro() || (conectado() && email == correo());
+
+      // Primer acceso a la base de datos vacía: se crea el encargado
+      allow create: if conectado()
+        && email == correo()
+        && correo() == 'daniel@alki.casa'
+        && !exists(/databases/$(database)/documents/ajustes/encargado)
+        && getAfter(/databases/$(database)/documents/ajustes/encargado).data.email == correo()
+        && request.resource.data.superadmin == true
+        && request.resource.data.activo == true;
+
+      // El encargado da de alta y cambia a los trabajadores (nunca crea otro encargado)
+      allow create: if encargado() && email != correo()
+        && request.resource.data.superadmin == false;
+      allow update: if encargado()
+        && (email == correo()
+              ? request.resource.data.superadmin == true && request.resource.data.activo == true
+              : request.resource.data.superadmin == false);
+      allow delete: if encargado() && email != correo();
+
+      // Cada persona solo puede apuntar que acepta el compromiso de confidencialidad
+      allow update: if miembro() && email == correo()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['confidencialidad']);
+    }
+
+    // Quién puede entrar en la app de inquilinos y propietarios (lo escribe el panel)
+    match /acceso/{email} {
+      allow read: if miembro() || (conectado() && email == correo());
+      allow write: if miembro();
+    }
+
+    // Buzón: lo que mandan inquilinos y propietarios desde la app.
+    // Lo revisa y lo aplica el panel; ellos nunca escriben directamente en los datos.
+    match /buzon/{id} {
+      allow create: if residente()
+        && request.resource.data.e == correo()
+        && request.resource.data.cambios is list;
+      allow read: if miembro() || (conectado() && resource.data.e == correo());
+      allow delete: if miembro();
+    }
+
+    // Datos del panel: viviendas, contratos, cobros, incidencias, gastos…
+    // El equipo lo ve todo. Cada residente solo lee los registros donde aparece
+    // su correo («*» = avisos y publicaciones para toda la comunidad).
+    match /{lista}/{id} {
+      allow read, write: if miembro() && lista.matches('d_.*');
+      allow read: if residente() && lista.matches('d_.*')
+        && (correo() in resource.data.e || '*' in resource.data.e);
+    }
+  }
+}

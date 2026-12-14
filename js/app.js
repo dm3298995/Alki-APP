@@ -208,7 +208,7 @@ Alki.app = (function () {
       N.usarPortal();
       document.getElementById('app').innerHTML = '<div class="entrada"><div class="entrada__caja"><div class="entrada__logo logo logo--grande">' + Alki.marca + '</div><p class="entrada__texto" style="text-align:center">Conectando…</p></div></div>';
       N.iniciar().then(function (u) {
-        if (!u || !u.emailVerified) { rutaActual = '/login'; return render(); }
+        if (!u || !N.verificado(u)) { rutaActual = '/login'; return render(); }
         return N.perfilAcceso().then(function (acc) {
           if (!acc) { rutaActual = '/login'; return render(); }
           return N.conectarPortal({ alCambiar: () => render(true) }).then(function () {

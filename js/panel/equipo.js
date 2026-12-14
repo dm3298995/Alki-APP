@@ -84,14 +84,14 @@ Alki.panel = Alki.panel || {};
   }
 
   /* ---------- Sesión del panel (separada de la app de inquilinos) ---------- */
-  const CLAVE_SESION = Alki.demo ? 'alki-demo-panel-sesion' : 'alki-panel-sesion';
+  const CLAVE_SESION = Alki.demo ? 'alki-demo-panel-sesion' : Alki.prueba ? 'alki-prueba-panel-sesion' : 'alki-panel-sesion';
   let enMemoria = null;
   const N = () => (Alki.nube && Alki.nube.activa ? Alki.nube : null);
   function sesion() {
     // Con Firebase: la sesión es la cuenta de Firebase, y solo cuando ya están los datos compartidos
     if (N()) {
       const u = N().usuario();
-      if (!u || !u.emailVerified || !N().listo()) return null;
+      if (!u || !N().verificado(u) || !N().listo()) return null;
       const yo = buscarPorEmail(u.email);
       if (!yo || !yo.activo) return null;
       Alki.autorActual = yo.nombre;
@@ -274,7 +274,25 @@ Alki.panel = Alki.panel || {};
     return { miembro: m };
   }
 
+  // Entorno de pruebas: el encargado da de alta solo a las personas de evaluación
+  // (config.js → Alki.datosPrueba.equipo) la primera vez que se conecta
+  function asegurarPrueba() {
+    if (!Alki.prueba || !N() || !Alki.datosPrueba) return;
+    const u = N().usuario();
+    const yo = u && buscarPorEmail(u.email);
+    if (!yo || !yo.superadmin) return;
+    let cambios = false;
+    (Alki.datosPrueba.equipo || []).forEach(function (p) {
+      if (buscarPorEmail(p.email)) return;
+      S.db.equipo.push({ id: p.id || nuevoId('eq-'), nombre: p.nombre, email: normEmail(p.email), puesto: p.puesto || 'Equipo', superadmin: false, activo: true,
+        permisos: Object.assign({}, perfiles.total.permisos), clave: null, creado: new Date().toISOString() });
+      cambios = true;
+    });
+    if (cambios) S.guardar();
+  }
+
   Alki.panel.equipo = {
+    asegurarPrueba,
     secciones, seccionesConPermiso, soloEncargado, perfiles, asegurar, buscarPorEmail, miembro, comprobarClave, crearClave,
     sesion, entrar, salir, permiso, crearTrabajador, actualizarTrabajador, cambiarPermiso, aplicarPerfil, restablecerClave,
     registrar, instalarRegistro, eliminarTrabajador, enlaceInvitacion, aplicarInvitacion
