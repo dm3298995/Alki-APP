@@ -214,7 +214,9 @@ Alki.vistas = Alki.vistas || {};
         '<section class="seccion"><h2>Contacto con ALKI</h2><ul class="lista">' +
         '<li><a class="fila" href="https://wa.me/' + C.contacto.whatsapp + '" target="_blank" rel="noopener"><span class="fila__icono">' + U.icono('chat') + '</span><span class="fila__principal"><span class="fila__titulo">WhatsApp ' + C.contacto.telefono + '</span><span class="fila__meta">' + C.contacto.horario + '</span></span></a></li>' +
         '<li><a class="fila" href="mailto:' + C.contacto.email + '"><span class="fila__icono">' + U.icono('correo') + '</span><span class="fila__principal"><span class="fila__titulo">' + C.contacto.email + '</span><span class="fila__meta">Respondemos en menos de 24 horas</span></span></a></li></ul></section>' +
-        '<div class="acciones"><button class="boton boton--sec" type="button" id="cambiar-clave">Cambiar contraseña</button>' +
+        // Con Firebase la contraseña se cambia desde el acceso («¿Has olvidado tu contraseña?»);
+        // en el entorno de pruebas no se cambia, porque varias personas comparten las cuentas de demostración
+        '<div class="acciones">' + (Alki.nube && Alki.nube.activa ? '' : '<button class="boton boton--sec" type="button" id="cambiar-clave">Cambiar contraseña</button>') +
         '<button class="boton" type="button" id="salir">' + U.icono('salir') + 'Cerrar sesión</button>' +
         (ses.rol === 'admin' ? '<button class="boton boton--peligro" type="button" id="reiniciar">Restablecer datos</button>' : '') + '</div>',
       montar: function (raiz) {
@@ -224,7 +226,8 @@ Alki.vistas = Alki.vistas || {};
         });
         const sp = raiz.querySelector('#social-perfil');
         if (sp) sp.addEventListener('change', function () { S.unirseSocial(ses, sp.checked); U.toast(sp.checked ? 'Te has unido a ALKI Social' : 'Has salido de ALKI Social'); });
-        raiz.querySelector('#cambiar-clave').addEventListener('click', function () {
+        const botonClave = raiz.querySelector('#cambiar-clave');
+        if (botonClave) botonClave.addEventListener('click', function () {
           U.abrirModal('Cambiar contraseña',
             '<form novalidate><div class="campo"><label for="c-nueva">Nueva contraseña</label><input id="c-nueva" type="password" autocomplete="new-password"><p class="campo__ayuda">Mínimo 8 caracteres.</p></div>' +
             '<div class="campo"><label for="c-rep">Repite la contraseña</label><input id="c-rep" type="password" autocomplete="new-password"></div>' +
